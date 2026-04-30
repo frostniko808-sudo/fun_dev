@@ -1,45 +1,85 @@
-# OrbitDesk Bot
+# StudioFlow Beauty Bot
 
-OrbitDesk Bot is a universal Telegram assistant built on top of the official Telegram Bot API.
+`StudioFlow Beauty Bot` is a Telegram-native booking assistant for beauty masters.
 
-It is designed as a portfolio-ready project: modular, dependency-light, easy to run, and useful from day one.
+The bot lets the master publish services, open available time slots, receive booking requests, and confirm or reject each appointment directly inside Telegram.
 
-## Why It Feels Different
+## What Makes It Strong
 
-- Built without heavy bot frameworks.
-- Uses the official Bot API over long polling.
-- Keeps data in local JSON storage, so it works without a database.
-- Combines note capture, reminders, text utilities, focus timers, and interactive menus in one bot.
-- Easy to extend with new commands because the command handling is separated from transport and storage.
+- Built specifically for solo beauty masters and small studios.
+- Client flow is fast: service -> date -> time -> booking request.
+- The master controls availability manually, which avoids accidental double-bookings.
+- Every appointment goes through confirmation, so the master stays in control.
+- Confirmed appointments get reminder messages.
+- No heavy frameworks and no database required for the first launch.
+
+## Product Direction
+
+The feature set was shaped against current leaders in salon booking and service automation:
+
+- Fresha: online booking, reminders, and strong client profile workflows
+- Booksy: staff scheduling, calendar-centric management, marketing-first experience
+- DIKIDI: specialist choice, online booking, profile, chat, pricing and reviews
+- YCLIENTS / Altegio: multi-channel online booking, widgets, messaging flows, automation
+- EasyWeek: clean client booking, reminders, staff scheduling, embedded widgets
+
+Official references:
+
+- [Fresha features](https://www.fresha.com/for-business/features)
+- [Booksy core features](https://support.booksy.com/hc/en-us/articles/16460372265106-What-are-Booksy-s-Core-Features)
+- [DIKIDI online app features](https://support.dikidi.app/en/knowledge-bases/6/articles/612-main-features-of-the-dikidi-online-app)
+- [YCLIENTS online booking](https://www.yclients.company/online-booking)
+- [Altegio online booking setup](https://support-landing.altegio.cloud/support/en/knowledge-base/4904892003357-setting-online-booking-in-the-mobile-app/)
+- [EasyWeek hair salon booking](https://easyweek.io/business/solutions/hair-salon)
 
 ## Features
 
-- `/start`, `/help`, `/menu`, `/status`
-- `/note`, `/notes`, `/clear_notes`
-- `/remind 1h30m submit report`
-- `/focus 25m finish landing page`
-- `/reminders`
-- `/tool upper hello world`
-- `/tool stats some text here`
-- Inline menu with quick navigation
-- Natural shortcuts like `note: buy milk`
+### For clients
+
+- browse services
+- view real available dates and time slots
+- send a booking request in a few taps
+- see booking status
+- cancel a pending or confirmed booking
+- get reminder messages before the appointment
+
+### For the master
+
+- add services with duration, price, and description
+- hide or re-enable services
+- add one slot or a batch of slots for a day
+- prevent overlapping time windows
+- receive booking requests with inline confirm / reject buttons
+- view pending requests
+- view schedule for a selected day
+
+## Core Flow
+
+1. The master creates services.
+2. The master adds free time windows.
+3. A client chooses a service.
+4. The bot shows available dates and times.
+5. The client sends a booking request.
+6. The master confirms or rejects the request.
+7. The client receives status updates and reminders.
 
 ## Project Structure
 
-- `bot/app.py` - app bootstrap, polling loop, reminder worker
-- `bot/handlers.py` - command routing and user-facing behavior
-- `bot/storage.py` - JSON persistence for notes and reminders
-- `bot/telegram_api.py` - small Telegram Bot API client
-- `bot/time_parser.py` - duration parsing like `1h30m`
-- `bot/text_tools.py` - text utility commands
-- `tests/` - unit tests for parsing and text tools
+- `bot/app.py` - polling loop and reminder worker
+- `bot/handlers.py` - client and master flows
+- `bot/storage.py` - local JSON storage for services, slots, and bookings
+- `bot/datetime_tools.py` - timezone-aware datetime parsing and formatting
+- `bot/telegram_api.py` - minimal Telegram Bot API client
+- `tests/` - booking and datetime tests
 
 ## Quick Start
 
-1. Create a bot with `@BotFather` and copy the token.
+1. Create a bot via `@BotFather`.
 2. Copy `.env.example` to `.env`.
-3. Fill in `TELEGRAM_BOT_TOKEN`.
-4. Run:
+3. Fill `TELEGRAM_BOT_TOKEN`.
+4. Send any message to your bot and use `/whoami` to get your `chat_id`.
+5. Put your `chat_id` into `MASTER_CHAT_IDS`.
+6. Run:
 
 ```powershell
 python -m bot
@@ -49,53 +89,40 @@ python -m bot
 
 ```env
 TELEGRAM_BOT_TOKEN=
-BOT_NAME=OrbitDesk Bot
-BOT_SHORT_DESCRIPTION=Universal helper bot for notes, reminders, focus sessions, and text tools.
-BOT_DESCRIPTION=OrbitDesk Bot helps capture notes, schedule reminders, run focus timers, and transform text with a lightweight modular architecture.
+BOT_NAME=StudioFlow Beauty Bot
+STUDIO_NAME=StudioFlow Beauty
+BOT_TIMEZONE=Europe/Moscow
+MASTER_CHAT_IDS=123456789
+STUDIO_ADDRESS=Москва, ул. Пример, 12
+STUDIO_CONTACT=@studioflow_master
+STUDIO_POLICY=Отмена записи желательна минимум за 12 часов до визита.
 BOT_POLL_TIMEOUT=25
-BOT_REMINDER_TICK=2
+BOT_REMINDER_TICK=60
 BOT_DATA_PATH=storage/bot_state.json
 ```
 
-## Commands
+## Main Commands
 
-### Core
+### Client
 
-- `/start` - welcome message and onboarding
-- `/help` - command reference
-- `/menu` - inline navigation menu
-- `/status` - notes and reminder counts for the current chat
+- `/start`
+- `/book`
+- `/services`
+- `/my`
+- `/profile`
 
-### Notes
+### Master
 
-- `/note <text>` - save a note
-- `/notes` - list saved notes
-- `/clear_notes` - remove all notes for the current chat
-
-### Reminders
-
-- `/remind <duration> <text>` - schedule a reminder
-- `/focus <duration> <task>` - schedule a focus timer
-- `/reminders` - show pending reminders
-
-### Text Tools
-
-- `/tool upper <text>`
-- `/tool lower <text>`
-- `/tool title <text>`
-- `/tool clean <text>`
-- `/tool reverse <text>`
-- `/tool slug <text>`
-- `/tool stats <text>`
-
-## Example Session
-
-```text
-/note Call the designer at 16:00
-/remind 45m Call the designer
-/focus 25m Ship README rewrite
-/tool slug Universal Telegram Assistant
-```
+- `/whoami`
+- `/master`
+- `/service_add Название | 90 | 3500 ₽ | Описание`
+- `/service_on 2`
+- `/service_off 2`
+- `/slot_add 2026-05-03 14:00 | 90 | Окно`
+- `/slot_bulk 2026-05-03 | 10:00,12:00,14:30 | 90 | Субботние окна`
+- `/slots`
+- `/pending`
+- `/schedule 2026-05-03`
 
 ## Running Tests
 
@@ -103,13 +130,14 @@ BOT_DATA_PATH=storage/bot_state.json
 python -m unittest discover -s tests -v
 ```
 
-## Ideas For Next Versions
+## Good Next Steps
 
-- recurring reminders
-- per-chat preferences
-- export notes to markdown
-- webhook deployment mode
-- admin commands for team chats
+- deposits / prepayments
+- blackout dates and vacation mode
+- waitlist for busy slots
+- recurring working templates
+- multiple masters in one bot
+- admin analytics and repeat-visit insights
 
 ## License
 

@@ -11,11 +11,15 @@ from bot.env_loader import load_env_file
 class Config:
     token: str
     bot_name: str
-    bot_short_description: str
-    bot_description: str
+    studio_name: str
+    timezone: str
+    master_chat_ids: tuple[int, ...]
     poll_timeout: int
     reminder_tick: int
     data_path: Path
+    studio_address: str
+    studio_contact: str
+    studio_policy: str
     api_base: str = "https://api.telegram.org"
 
     @classmethod
@@ -27,18 +31,25 @@ class Config:
             raise ValueError("TELEGRAM_BOT_TOKEN is required. Copy .env.example to .env and fill it in.")
 
         data_path = Path(os.getenv("BOT_DATA_PATH", "storage/bot_state.json"))
+        master_chat_ids_raw = os.getenv("MASTER_CHAT_IDS", "").strip()
+        master_chat_ids = tuple(
+            int(chunk.strip())
+            for chunk in master_chat_ids_raw.split(",")
+            if chunk.strip()
+        )
         return cls(
             token=token,
-            bot_name=os.getenv("BOT_NAME", "OrbitDesk Bot").strip(),
-            bot_short_description=os.getenv(
-                "BOT_SHORT_DESCRIPTION",
-                "Universal helper bot for notes, reminders, focus sessions, and text tools.",
-            ).strip(),
-            bot_description=os.getenv(
-                "BOT_DESCRIPTION",
-                "OrbitDesk Bot helps capture notes, schedule reminders, run focus timers, and transform text.",
-            ).strip(),
+            bot_name=os.getenv("BOT_NAME", "StudioFlow Beauty Bot").strip(),
+            studio_name=os.getenv("STUDIO_NAME", "StudioFlow Beauty").strip(),
+            timezone=os.getenv("BOT_TIMEZONE", "Europe/Moscow").strip(),
+            master_chat_ids=master_chat_ids,
             poll_timeout=int(os.getenv("BOT_POLL_TIMEOUT", "25")),
-            reminder_tick=int(os.getenv("BOT_REMINDER_TICK", "2")),
+            reminder_tick=int(os.getenv("BOT_REMINDER_TICK", "60")),
             data_path=data_path,
+            studio_address=os.getenv("STUDIO_ADDRESS", "Адрес не указан").strip(),
+            studio_contact=os.getenv("STUDIO_CONTACT", "@your_studio").strip(),
+            studio_policy=os.getenv(
+                "STUDIO_POLICY",
+                "Отмена записи желательна минимум за 12 часов до визита.",
+            ).strip(),
         )

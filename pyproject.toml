@@ -1,7 +1,7 @@
 [project]
-name = "orbitdesk-bot"
+name = "studioflow-beauty-bot"
 version = "0.1.0"
-description = "A modular Telegram bot for notes, reminders, focus timers, and text utilities."
+description = "A Telegram beauty booking bot for services, time slots, and appointment approvals."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
