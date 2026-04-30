@@ -1,0 +1,12 @@
+[project]
+name = "orbitdesk-bot"
+version = "0.1.0"
+description = "A modular Telegram bot for notes, reminders, focus timers, and text utilities."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Niko_dev", email = "kaylecyan@deltajohnsons.com" }
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,11 +1,36 @@
 # Setup Guide
 
-Этот файл нужен для тренировочного коммита в отдельной ветке.
+## Local Run
 
-## Базовые шаги
+1. Install Python 3.11 or newer.
+2. Create your bot in Telegram via `@BotFather`.
+3. Copy `.env.example` to `.env`.
+4. Put your bot token into `TELEGRAM_BOT_TOKEN`.
+5. Start the bot:
 
-1. Клонировать репозиторий.
-2. Создать новую ветку.
-3. Внести небольшое изменение.
-4. Сделать коммит.
-5. Отправить ветку на GitHub.
+```powershell
+python -m bot
+```
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+## First Commands To Try
+
+```text
+/start
+/status
+/note Buy coffee beans
+/remind 15m Check the build
+/focus 25m Finish the feature draft
+/tool stats The quick brown fox jumps over the lazy dog
+```
+
+## Storage
+
+The bot keeps local data in `storage/bot_state.json`.
+
+This file is created automatically on first run and is ignored by Git.
